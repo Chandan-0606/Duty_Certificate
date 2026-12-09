@@ -18,7 +18,7 @@ const MIME_TYPES = {
   ".ico": "image/x-icon"
 };
 
-const server = http.createServer((req, res) => {
+function handleRequest(req, res) {
   const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
   const relPath = urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, "");
   const filePath = path.resolve(ROOT, relPath);
@@ -42,18 +42,22 @@ const server = http.createServer((req, res) => {
     });
     res.end(data);
   });
-});
+}
 
-server.on("error", (err) => {
-  if (err.code === "EADDRINUSE") {
-    console.log(`Port ${PORT} is already in use; open http://localhost:${PORT}/`);
-    process.exit(0);
-  }
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  const server = http.createServer(handleRequest);
+  server.on("error", (err) => {
+    if (err.code === "EADDRINUSE") {
+      console.log(`Port ${PORT} is already in use; open http://localhost:${PORT}/`);
+      process.exit(0);
+    }
+    console.error(err);
+    process.exit(1);
+  });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Duty Certificate Generator running at http://localhost:${PORT}/`);
-});
+  server.listen(PORT, HOST, () => {
+    console.log(`Duty Certificate Generator running at http://localhost:${PORT}/`);
+  });
+}
 
+module.exports = handleRequest;
