@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSBTE Duty Certificate Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Toolbar (hidden when printing) -->
+  <header class="app-header no-print">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">DC</div>
+      <div>
+        <h1>Duty Certificate Generator</h1>
+        <p class="brand-sub">MSBTE Practical / Oral / Assessment Format — Auto-Aligned A4 Print &amp; Word Export</p>
+      </div>
+    </div>
+
+    <div class="workspace-switch" role="tablist" aria-label="Workspace View">
+      <button type="button" id="btnModeForm" class="ws-tab active" role="tab" aria-selected="true">Form &amp; Preview</button>
+      <button type="button" id="btnModeTable" class="ws-tab" role="tab" aria-selected="false">
+        Working Table <span id="tableCountBadge" class="badge">0</span>
+      </button>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" id="btnLoadSample" class="btn btn-ghost" title="Load the sample entry (Arun Z. Raykar)">
+        Load Sample
+      </button>
+      <button type="button" id="btnClearPerson" class="btn btn-ghost" title="Clear person details while keeping locked common fields">
+        New Person
+      </button>
+      <button type="button" id="btnAddToBatch" class="btn btn-secondary" title="Add current form entry to Working Table / Batch">
+        + Add to Table <span id="batchCountBadge" class="badge">0</span>
+      </button>
+      <button type="button" id="btnDownloadDocx" class="btn btn-secondary" title="Download formatted Word (.docx) file">
+        Download .DOCX
+      </button>
+      <button type="button" id="btnDownloadPdf" class="btn btn-primary" title="Generate and download PDF directly">
+        Download .PDF
+      </button>
+      <button type="button" id="btnPrint" class="btn btn-secondary" title="Open print dialog (Ctrl+P)">
+        Print
+      </button>
+    </div>
+  </header>
+
+  <main id="mainWorkspace" class="workspace">
+    <!-- Left Sidebar: Form, Batch Queue & Format Settings (hidden when printing) -->
+    <aside class="sidebar no-print">
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="form" role="tab" aria-selected="true">
+          Entry Form
+        </button>
+        <button type="button" class="tab-btn" data-tab="batch" role="tab" aria-selected="false">
+          Batch (<span id="tabBatchCount">0</span>)
+        </button>
+        <button type="button" class="tab-btn" data-tab="format" role="tab" aria-selected="false">
+          Format
+        </button>
+      </nav>
+
+      <!-- TAB 1: Entry Form -->
+      <section id="tab-form" class="tab-panel active">
+        <form id="certForm" autocomplete="off">
+          <div class="form-section">
+            <div class="section-header">
+              <h2>Person Details</h2>
+              <span class="hint-tag">Updates per person</span>
+            </div>
+
+            <div class="field-row two-col-uneven">
+              <div class="field">
+                <label for="salutationMode">Prefix</label>
+                <select id="salutationMode">
+                  <option value="Mr./Mrs./Miss">Mr./Mrs./Miss</option>
+                  <option value="Mr.">Mr.</option>
+                  <option value="Mrs.">Mrs.</option>
+                  <option value="Miss">Miss</option>
+                  <option value="Dr.">Dr.</option>
+                  <option value="Prof.">Prof.</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fullName">Full Name <span class="req">*</span></label>
+                <input type="text" id="fullName" placeholder="e.g. Arun Z. Raykar" list="recentNames" />
+                <datalist id="recentNames"></datalist>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="designation">Designation <span class="req">*</span></label>
+              <input type="text" id="designation" placeholder="e.g. Lecturer" list="designationList" />
+              <datalist id="designationList">
+                <option value="Lecturer"></option>
+                <option value="Sr. Lecturer"></option>
+                <option value="Selection Grade Lecturer"></option>
+                <option value="H.O.D."></option>
+                <option value="Assistant Professor"></option>
+                <option value="Associate Professor"></option>
+                <option value="Professor"></option>
+                <option value="Workshop Superintendent"></option>
+                <option value="Lab Assistant"></option>
+              </datalist>
+              <div class="chip-row" data-target="designation">
+                <button type="button" class="chip">Lecturer</button>
+                <button type="button" class="chip">Sr. Lecturer</button>
+                <button type="button" class="chip">H.O.D.</button>
+                <button type="button" class="chip">Asst. Prof.</button>
+              </div>
+            </div>
+
+            <div class="field-row two-col-uneven-right">
+              <div class="field">
+                <label for="institute">Institute Name <span class="req">*</span></label>
+                <input type="text" id="institute" placeholder="e.g. SRCOE, Lonikand, Pune" list="recentInstitutes" />
+                <datalist id="recentInstitutes"></datalist>
+              </div>
+              <div class="field">
+                <label for="insttCode">Instt. Code <span class="req">*</span></label>
+                <input type="text" id="insttCode" placeholder="e.g. 1685" list="recentCodes" />
+                <datalist id="recentCodes"></datalist>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="workedAs">Worked As <span class="req">*</span></label>
+              <input type="text" id="workedAs" placeholder="e.g. Evaluator and Moderator" list="workedAsList" />
+              <datalist id="workedAsList">
+                <option value="Evaluator and Moderator"></option>
+                <option value="External Examiner"></option>
+                <option value="Internal Examiner"></option>
+                <option value="Moderator"></option>
+                <option value="Evaluator"></option>
+                <option value="Officer In-Charge"></option>
+                <option value="Observer"></option>
+                <option value="Practical / Oral Examiner"></option>
+              </datalist>
+              <div class="chip-row" data-target="workedAs">
+                <button type="button" class="chip">Evaluator and Moderator</button>
+                <button type="button" class="chip">External Examiner</button>
+                <button type="button" class="chip">Internal Examiner</button>
+                <button type="button" class="chip">Moderator</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-header">
+              <h2>Office Order Details</h2>
+              <label class="lock-toggle" title="Keep these values when clicking 'New Person'">
+                <input type="checkbox" id="lockOrder" checked />
+                <span>Keep for next</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="orderNo">MSBTE / RBTE / Polytechnic Office Order No. <span class="req">*</span></label>
+              <input type="text" id="orderNo" placeholder="e.g. CWIT / DEC00008 / W-2026 / APP / 572 / 3" list="recentOrders" />
+              <datalist id="recentOrders"></datalist>
+            </div>
+
+            <div class="field">
+              <label for="orderDate">Office Order Dated <span class="req">*</span></label>
+              <div class="date-input-wrap">
+                <input type="text" id="orderDate" placeholder="DD/MM/YYYY" />
+                <input type="date" class="native-date-picker" data-for="orderDate" aria-label="Pick Order Date" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-header">
+              <h2>Duty Date &amp; Time</h2>
+              <label class="lock-toggle" title="Keep these values when clicking 'New Person'">
+                <input type="checkbox" id="lockSchedule" checked />
+                <span>Keep for next</span>
+              </label>
+            </div>
+
+            <div class="field-row two-col">
+              <div class="field">
+                <label for="fromTime">From Time</label>
+                <div class="time-group">
+                  <input type="text" id="fromTime" placeholder="08:00" />
+                  <select id="fromAmPm" aria-label="From AM or PM">
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                    <option value="AM/PM">AM/PM</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fromDate">From Date</label>
+                <div class="date-input-wrap">
+                  <input type="text" id="fromDate" placeholder="DD/MM/YYYY" />
+                  <input type="date" class="native-date-picker" data-for="fromDate" aria-label="Pick From Date" />
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row two-col">
+              <div class="field">
+                <label for="toTime">To Time</label>
+                <div class="time-group">
+                  <input type="text" id="toTime" placeholder="05:00" />
+                  <select id="toAmPm" aria-label="To AM or PM">
+                    <option value="PM">PM</option>
+                    <option value="AM">AM</option>
+                    <option value="AM/PM">AM/PM</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="toDate">
+                  To Date
+                  <label class="inline-check">
+                    <input type="checkbox" id="syncToDate" checked />
+                    <span>Same</span>
+                  </label>
+                </label>
+                <div class="date-input-wrap">
+                  <input type="text" id="toDate" placeholder="DD/MM/YYYY" />
+                  <input type="date" class="native-date-picker" data-for="toDate" aria-label="Pick To Date" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="section-header">
+              <h2>Place &amp; Issue Date</h2>
+              <label class="lock-toggle" title="Keep these values when clicking 'New Person'">
+                <input type="checkbox" id="lockFooter" checked />
+                <span>Keep for next</span>
+              </label>
+            </div>
+
+            <div class="field-row two-col">
+              <div class="field">
+                <label for="place">Place (optional)</label>
+                <input type="text" id="place" placeholder="e.g. Pune (blank if handwritten)" />
+              </div>
+              <div class="field">
+                <label for="certDate">
+                  Date (optional)
+                  <button type="button" id="btnTodayDate" class="link-btn">Today</button>
+                </label>
+                <div class="date-input-wrap">
+                  <input type="text" id="certDate" placeholder="DD/MM/YYYY or blank" />
+                  <input type="date" class="native-date-picker" data-for="certDate" aria-label="Pick Certificate Date" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: Batch Queue & Excel/CSV Import -->
+      <section id="tab-batch" class="tab-panel">
+        <div class="form-section">
+          <div class="section-header">
+            <h2>Batch Queue</h2>
+            <div class="btn-group-sm">
+              <button type="button" id="btnPreviewBatch" class="btn btn-xs btn-secondary">Preview All</button>
+              <button type="button" id="btnClearBatch" class="btn btn-xs btn-danger-ghost">Clear All</button>
+            </div>
+          </div>
+          <p class="helper-text">
+            Add multiple staff members here to print all certificates in one go (1 per A4 page) or export a single combined Word (.docx) file.
+          </p>
+          <div id="batchList" class="batch-list">
+            <div class="empty-state">No certificates in batch yet. Fill the form and click <strong>+ Add to Batch</strong>.</div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-header">
+            <h2>Paste from Excel / CSV</h2>
+            <button type="button" id="btnDownloadCsvTemplate" class="link-btn">Download CSV Template</button>
+          </div>
+          <p class="helper-text">
+            Paste rows from Excel (tab-separated) or CSV with columns:<br />
+            <code>Name, Designation, Institute, InsttCode, WorkedAs, OrderNo, OrderDate, FromTime, FromAMPM, FromDate, ToTime, ToAMPM, ToDate, Place, CertDate</code>
+          </p>
+          <textarea id="bulkPasteInput" rows="5" placeholder="Paste Excel / CSV rows here... (blank OrderNo/Dates will use current form values)"></textarea>
+          <div class="field-row" style="margin-top: 8px; justify-content: space-between; align-items: center;">
+            <label class="inline-check">
+              <input type="checkbox" id="bulkHasHeader" />
+              <span>First row is header</span>
+            </label>
+            <button type="button" id="btnImportBulk" class="btn btn-secondary btn-sm">Import to Batch</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Format & Print Settings -->
+      <section id="tab-format" class="tab-panel">
+        <div class="form-section">
+          <div class="section-header">
+            <h2>Typography &amp; Layout</h2>
+            <button type="button" id="btnResetFormat" class="link-btn">Reset Defaults</button>
+          </div>
+
+          <div class="field-row two-col">
+            <div class="field">
+              <label for="fmtFont">Font Family</label>
+              <select id="fmtFont">
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Calibri">Calibri (PDF style)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fmtFontSize">Font Size</label>
+              <select id="fmtFontSize">
+                <option value="11">11 pt</option>
+                <option value="12" selected>12 pt (Standard)</option>
+                <option value="13">13 pt</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row two-col">
+            <div class="field">
+              <label for="fmtLineHeight">Line Spacing</label>
+              <select id="fmtLineHeight">
+                <option value="1.5">1.5 (Compact)</option>
+                <option value="1.75" selected>1.75 (Standard)</option>
+                <option value="2.0">2.0 (Spacious)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fmtInstLabel">Institute Code Label</label>
+              <select id="fmtInstLabel">
+                <option value="MSBTE Instt. Code No.">MSBTE Instt. Code No.</option>
+                <option value="MSBTE Inst. Code No.">MSBTE Inst. Code No.</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fmtTopMargin">
+              Top Margin: <strong id="fmtTopMarginVal">14 mm</strong>
+              <span class="muted">(Adjust page top spacing)</span>
+            </label>
+            <input type="range" id="fmtTopMargin" min="8" max="80" step="1" value="14" />
+          </div>
+
+          <div class="field">
+            <label for="fmtSignSpace">
+              Signature Space: <strong id="fmtSignSpaceVal">24 mm</strong>
+            </label>
+            <input type="range" id="fmtSignSpace" min="12" max="70" step="1" value="24" />
+          </div>
+
+          <div class="field">
+            <label for="fmtCertTitle">Certificate Heading</label>
+            <input type="text" id="fmtCertTitle" value="Duty Certificate" />
+          </div>
+
+          <div class="field">
+            <label for="fmtSignTitle">Signature Designation</label>
+            <input type="text" id="fmtSignTitle" value="Signature of Principal / Chief Officer in Charge" />
+          </div>
+
+          <div class="checkbox-stack">
+            <label class="inline-check">
+              <input type="checkbox" id="fmtShowLetterhead" checked />
+              <span>Include CWIT Appointment Order letterhead &amp; logo</span>
+            </label>
+            <label class="inline-check">
+              <input type="checkbox" id="fmtBoldValues" />
+              <span>Make filled details <strong>bold</strong> for better readability</span>
+            </label>
+            <label class="inline-check">
+              <input type="checkbox" id="fmtBoldTitle" checked />
+              <span>Make heading <strong>bold</strong></span>
+            </label>
+            <label class="inline-check">
+              <input type="checkbox" id="fmtUnderlineBlank" checked />
+              <span>Keep underline when Place / Date are blank</span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Panel: Live A4 Preview & Print Area -->
+    <section class="preview-pane">
+      <div class="preview-toolbar no-print">
+        <div class="preview-mode-switch">
+          <button type="button" id="btnViewSingle" class="mode-pill active">Current Certificate</button>
+          <button type="button" id="btnViewBatch" class="mode-pill">Batch Preview (<span id="previewBatchCount">0</span>)</button>
+        </div>
+
+        <div class="zoom-controls">
+          <span id="statusMessage" class="status-msg" role="status"></span>
+          <label for="zoomSelect" class="sr-only">Preview Zoom</label>
+          <select id="zoomSelect">
+            <option value="0.65">65%</option>
+            <option value="0.78" selected>Fit (78%)</option>
+            <option value="0.9">90%</option>
+            <option value="1">100%</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- This exact container is what gets printed -->
+      <div id="printArea" class="print-area">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Width Working Table Workspace (hidden when printing) -->
+  <section id="tableWorkspace" class="table-workspace no-print" hidden>
+    <div class="table-toolbar">
+      <div class="table-toolbar-left">
+        <button type="button" id="btnTblAddRow" class="btn btn-primary btn-sm">+ Add Row</button>
+        <button type="button" id="btnTblAddFromForm" class="btn btn-secondary btn-sm">+ Add Current Form</button>
+        <button type="button" id="btnTblFillCommon" class="btn btn-secondary btn-sm" title="Copy Row 1 Order No., Dates, Times, Place &amp; Date to all rows">
+          Copy Common Fields to All
+        </button>
+        <button type="button" id="btnTblToggleImport" class="btn btn-secondary btn-sm">Paste Excel / CSV</button>
+        <button type="button" id="btnTblExportCsv" class="btn btn-ghost btn-sm">Export CSV</button>
+        <button type="button" id="btnTblClear" class="btn btn-danger-ghost btn-sm">Clear Table</button>
+      </div>
+      <div class="table-toolbar-right">
+        <span id="tblSelectionInfo" class="tbl-info">0 rows</span>
+        <button type="button" id="btnTblPreviewBatch" class="btn btn-secondary btn-sm">Preview All Pages</button>
+        <button type="button" id="btnTblDownloadDocx" class="btn btn-secondary btn-sm">Download .DOCX</button>
+        <button type="button" id="btnTblDownloadPdf" class="btn btn-primary btn-sm">Download .PDF</button>
+        <button type="button" id="btnTblPrint" class="btn btn-secondary btn-sm">Print</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Excel / CSV Import Bar -->
+    <div id="tblImportDrawer" class="tbl-import-drawer" hidden>
+      <div class="tbl-import-head">
+        <div>
+          <strong>Paste rows from Excel or CSV</strong>
+          <span class="muted">Columns: Name, Designation, Institute, InsttCode, WorkedAs, OrderNo, OrderDate, FromTime, FromAMPM, FromDate, ToTime, ToAMPM, ToDate, Place, CertDate (blank Order/Dates inherit from form)</span>
+        </div>
+        <div class="btn-group-sm">
+          <input type="file" id="tblCsvFile" accept=".csv,.txt,.tsv" hidden />
+          <button type="button" id="btnTblUploadCsv" class="btn btn-xs btn-secondary">Upload CSV File</button>
+          <button type="button" id="btnTblDownloadTemplate" class="btn btn-xs btn-ghost">Sample CSV</button>
+        </div>
+      </div>
+      <textarea id="tblBulkInput" rows="4" placeholder="Paste Excel / CSV rows here..."></textarea>
+      <div class="tbl-import-foot">
+        <label class="inline-check">
+          <input type="checkbox" id="tblBulkHasHeader" />
+          <span>First row is header</span>
+        </label>
+        <div class="btn-group-sm">
+          <button type="button" id="btnTblCancelImport" class="btn btn-xs btn-ghost">Close</button>
+          <button type="button" id="btnTblRunImport" class="btn btn-sm btn-primary">Import Rows</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="working-table-wrap">
+      <table class="working-table" id="workingTable">
+        <thead>
+          <tr>
+            <th class="col-check"><input type="checkbox" id="tblSelectAll" title="Select / deselect all rows" /></th>
+            <th class="col-num">#</th>
+            <th class="col-prefix">Prefix</th>
+            <th class="col-name">Full Name</th>
+            <th class="col-desig">Designation</th>
+            <th class="col-inst">Institute Name</th>
+            <th class="col-code">Code</th>
+            <th class="col-worked">Worked As</th>
+            <th class="col-order">Office Order No.</th>
+            <th class="col-date">Order Date</th>
+            <th class="col-time">From Time</th>
+            <th class="col-ampm">AM/PM</th>
+            <th class="col-date">From Date</th>
+            <th class="col-time">To Time</th>
+            <th class="col-ampm">AM/PM</th>
+            <th class="col-date">To Date</th>
+            <th class="col-place">Place</th>
+            <th class="col-date">Cert Date</th>
+            <th class="col-actions sticky-right">Row Actions</th>
+          </tr>
+        </thead>
+        <tbody id="workingTableBody">
+          <!-- Rendered dynamically by app.js -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script src="logo-data.js"></script>
+  <script src="docx-exporter.js"></script>
+  <script src="pdf-exporter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
