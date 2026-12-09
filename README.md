@@ -2,6 +2,8 @@
 
 Offline-ready web dashboard for generating, previewing, batch-managing, and exporting MSBTE Practical/Oral **Duty Certificates** with the official Cusrow Wadia Institute of Technology (CWIT) letterhead.
 
+**Live App (GitHub Pages):** https://chandan-0606.github.io/Duty_Certificate/
+
 ## Features
 - **Form & Live A4 Preview**: Fill person details with quick presets, recent-entry autocomplete, and lockable common fields (Office Order No., Dates, Times, Place).
 - **Working Table**: Spreadsheet-style inline editable table for multi-person data entry, Excel/CSV paste import, CSV export, row duplication, and selective batch export.
